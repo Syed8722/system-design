@@ -1,0 +1,34 @@
+# System design
+
+Learn how everyday apps work by building small versions of them in C#.
+Each app starts tiny and gains one part per episode. The episodes go with short videos on [The Tech Sketch](https://youtube.com/@thetechsketch).
+
+## Ride app
+
+| # | Question | Idea | Read | Video | Code at that point |
+|---|---|---|---|---|---|
+| 1 | How does it find drivers near you? | Grid + hash map | [Episode 1](ride-app/episodes/01-nearby-drivers.md) | [Watch](https://youtube.com/shorts/hmf0ouqFJ4U) | tag `episode-01` |
+
+## Run it
+
+You need the [.NET 8 SDK](https://dotnet.microsoft.com/download).
+
+```
+cd ride-app/src
+dotnet run
+```
+
+## How it is organised
+
+- `ride-app/src` is one app that grows. Each folder inside it is one part.
+- `ride-app/episodes` explains each part: the problem, the idea and something to try.
+- Each episode has a tag, so you can see the app exactly as it was in that video:
+
+```
+git checkout episode-01
+```
+
+## Good to know
+
+- These are simplified teaching examples, not how any specific company builds its app.
+- The code and videos are made with the help of AI tools.
