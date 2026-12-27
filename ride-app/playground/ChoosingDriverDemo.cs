@@ -11,8 +11,7 @@ public static class ChoosingDriverDemo
     public static void MapChoosingDriver(this WebApplication app)
     {
         var gate = new object(); // one request at a time: these classes are not thread-safe
-        var oldWay = new WaitingList(new FastestPickupFirst());
-        var newWay = new DriverHeap(new FastestPickupFirst());
+        var heap = new DriverHeap(new FastestPickupFirst());
 
         app.MapPost("/choosing/start", (Start start) =>
         {
@@ -20,13 +19,8 @@ public static class ChoosingDriverDemo
             {
                 // Strategy: only the rule changes. The heap stays the same.
                 IDriverRanking ranking = start.RankBy == "distance" ? new ClosestFirst() : new FastestPickupFirst();
-                oldWay = new WaitingList(ranking);
-                newWay = new DriverHeap(ranking);
-                foreach (var driver in start.Drivers)
-                {
-                    oldWay.Add(driver);
-                    newWay.Add(driver);
-                }
+                heap = new DriverHeap(ranking);
+                foreach (var driver in start.Drivers) heap.Add(driver);
                 return State(0);
             }
         });
@@ -36,10 +30,9 @@ public static class ChoosingDriverDemo
         {
             lock (gate)
             {
-                if (newWay.Count == 0) return Results.BadRequest();
-                int before = newWay.Swaps.Count;
-                oldWay.RemoveBest();
-                newWay.RemoveBest();
+                if (heap.Count == 0) return Results.BadRequest();
+                int before = heap.Swaps.Count;
+                heap.RemoveBest();
                 return Results.Ok(State(before));
             }
         });
@@ -49,25 +42,46 @@ public static class ChoosingDriverDemo
         {
             lock (gate)
             {
-                int before = newWay.Swaps.Count;
-                oldWay.Add(driver);
-                newWay.Add(driver);
+                int before = heap.Swaps.Count;
+                heap.Add(driver);
                 return State(before);
             }
         });
 
+        app.MapPost("/choosing/race", (int drivers) => Race(Math.Clamp(drivers, 9, 10_000)));
+
         object State(int swapsBefore) => new
         {
-            list = Peek(oldWay, "_drivers"),
-            heap = Peek(newWay, "_heap"),
-            swaps = newWay.Swaps.Skip(swapsBefore).Select(s => new { from = s.From, to = s.To }),
-            listChecks = oldWay.Checks,
-            heapChecks = newWay.Checks
+            heap = Peek(heap),
+            swaps = heap.Swaps.Skip(swapsBefore).Select(s => new { from = s.From, to = s.To }),
+            checks = heap.Checks
         };
     }
 
-    // Private fields, shown only so you can see inside.
-    private static List<string> Peek(object owner, string field) =>
-        ((List<DriverOption>)owner.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner)!)
+    /// <summary>A plain list or a heap: the best driver says no, so how many checks does each need to find the next one?</summary>
+    private static object Race(int drivers)
+    {
+        var list = new WaitingList(new FastestPickupFirst());
+        var heap = new DriverHeap(new FastestPickupFirst());
+
+        // Shuffled, with no two times the same, so both must give the same answer.
+        int[] minutes = Enumerable.Range(1, drivers).ToArray();
+        Random.Shared.Shuffle(minutes);
+        foreach (int m in minutes)
+        {
+            var driver = new DriverOption($"Driver {m}", 0, m);
+            list.Add(driver);
+            heap.Add(driver);
+        }
+
+        int listBefore = list.Checks, heapBefore = heap.Checks;
+        list.RemoveBest();
+        heap.RemoveBest();
+        return new { list = list.Checks - listBefore, heap = heap.Checks - heapBefore, same = list.Best == heap.Best };
+    }
+
+    // A private field, shown only so you can see inside.
+    private static List<string> Peek(DriverHeap heap) =>
+        ((List<DriverOption>)typeof(DriverHeap).GetField("_heap", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(heap)!)
         .Select(d => d.Name).ToList();
 }

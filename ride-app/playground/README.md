@@ -35,8 +35,7 @@ Then open http://localhost:5080
 
 | Object | Where | What it holds |
 | --- | --- | --- |
-| `_drivers` | `WaitingList.cs` (old way) | everyone, in no order |
-| `_heap` | `DriverHeap.cs` (new way) | a tree stored in a list, with the best driver at position 0 |
+| `_heap` | `DriverHeap.cs` | a tree stored in a list, with the best driver at position 0 |
 
 ### Try this
 
@@ -44,6 +43,7 @@ Then open http://localhost:5080
 2. Press **Driver says no**. The last driver takes the empty place on top and sinks until the rule is true again.
 3. Tick **Let me do the swaps**, press **Driver says no** again and tap who should move up.
 4. Press **New driver** and watch them climb.
+5. Race the heap against a plain list. Try 9 drivers, then 10,000. With few drivers, a list is fine.
 
 Breakpoints: `RemoveBest` and `Add` in `src/ChoosingDriver/DriverHeap.cs`.
 

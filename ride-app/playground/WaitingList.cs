@@ -2,7 +2,7 @@ using RideApp.ChoosingDriver;
 
 namespace RideApp.Playground;
 
-/// <summary>The old way: a plain list. When the best driver says no, look at everyone again.</summary>
+/// <summary>A plain list, to race against the heap. When the best driver says no, look at everyone again.</summary>
 public class WaitingList(IDriverRanking ranking)
 {
     private readonly List<DriverOption> _drivers = [];
