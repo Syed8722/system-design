@@ -1,6 +1,8 @@
 # Playground: old way and new way, side by side
 
-A small web page for episode 1. Search for drivers one step at a time and see what each main object holds.
+Small web pages for the episodes, one tab each. See what each main object holds, one step at a time.
+
+## 1. Nearby drivers
 
 | Object | Where | What it holds |
 | --- | --- | --- |
@@ -19,7 +21,7 @@ dotnet run
 
 Then open http://localhost:5080
 
-## Try this
+### Try this
 
 1. Press **Find drivers**. The old way checks all 40 drivers. The new way reads only the highlighted squares.
 2. Untick the box at the top and search again. The new way misses drivers 1, 7 and 22. Driver 7 is the closest of all, just across the line.
@@ -29,11 +31,28 @@ Then open http://localhost:5080
 6. Press **Let cars drive** and watch the updates happen live.
 7. Press **Try an empty area** and search. Nobody is within 1 km. What should the app do now?
 
+## 2. Choosing the driver
+
+| Object | Where | What it holds |
+| --- | --- | --- |
+| `_drivers` | `WaitingList.cs` (old way) | everyone, in no order |
+| `_heap` | `DriverHeap.cs` (new way) | a tree stored in a list, with the best driver at position 0 |
+
+### Try this
+
+1. Switch **Best means** to **closest**. Fatima is on top, but she is across the river. Switch back to **fastest pickup**.
+2. Press **Driver says no**. The last driver takes the empty place on top and sinks until the rule is true again.
+3. Tick **Let me do the swaps**, press **Driver says no** again and tap who should move up.
+4. Press **New driver** and watch them climb.
+
+Breakpoints: `RemoveBest` and `Add` in `src/ChoosingDriver/DriverHeap.cs`.
+
 ## How the website works
 
 `wwwroot` is also the public website. Cloudflare Pages publishes it after every push to `main`. Each demo is a folder and one line in `demos.js`, which makes the tabs.
 
 On the website there is no C# server, so the page runs a JavaScript copy of the same logic. On `localhost` it calls the real C#.
 
-Locally it compiles the same `DriverGrid.cs` as the ride app, so breakpoints there work from the page.
-More drivers means a bigger city here, with about one driver in each square. In a more crowded city the new way checks more drivers, because each square holds more. The [episode 1 test](../episodes/01-nearby-drivers.md) has about five or six in each square, so it needs about 50 checks.
+Locally it compiles the same `DriverGrid.cs` and `DriverHeap.cs` as the ride app, so breakpoints there work from the page.
+
+In demo 1, more drivers means a bigger city, with about one driver in each square. In a more crowded city the new way checks more drivers, because each square holds more. The [episode 1 test](../episodes/01-nearby-drivers.md) has about five or six in each square, so it needs about 50 checks.

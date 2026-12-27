@@ -21,6 +21,10 @@ dotnet run -- 12.5 8        # a rider somewhere else
 dotnet run -- experiment    # the test behind the numbers below
 ```
 
+## See it
+
+The [playground](../playground) is a small web page that compares both ways, one step at a time, and shows what each main object holds.
+
 ## Result
 
 5,000 simulated drivers in a 30 x 30 km city (first run of the experiment):

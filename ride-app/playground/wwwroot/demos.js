@@ -1,6 +1,7 @@
 // Every demo is one tab. To add one: make a folder next to this file, then add a line here.
 const demos = [
   { path: '/nearby-drivers/', name: '1. Nearby drivers' },
+  { path: '/choosing-the-driver/', name: '2. Choosing the driver' },
 ];
 
 const style = document.createElement('style');
@@ -24,3 +25,5 @@ add('a', 'The Tech Sketch', { class: 'brand', href: 'https://youtube.com/@thetec
 for (const d of demos) add('a', d.name, { href: d.path, ...(location.pathname.startsWith(d.path) && { 'aria-current': 'page' }) });
 add('span', 'More coming soon');
 document.body.prepend(nav);
+const current = nav.querySelector('[aria-current]');
+if (current) nav.scrollLeft = current.offsetLeft - 40; // on a phone, keep the current tab in view

@@ -8,12 +8,14 @@ Each app starts tiny and gains one part per episode. The episodes go with short 
 | # | Question | Idea | Read | Video | Code at that point |
 |---|---|---|---|---|---|
 | 1 | How does it find drivers near you? | Grid + hash map | [Episode 1](ride-app/episodes/01-nearby-drivers.md) | [Watch](https://youtube.com/shorts/hmf0ouqFJ4U) | tag `episode-01` |
+| 2 | Why is the closest driver not always yours? | Heap, Strategy pattern | [Episode 2](ride-app/episodes/02-choosing-the-driver.md) | VIDEO_LINK | tag `episode-02` |
 
 ## Try it in your browser
 
 **https://thetechsketch.pages.dev** (works on a phone too, nothing to install)
 
-Compare the old way (one list) with the new way (squares), one step at a time. Go from 40 drivers to 5,000 and watch the old way slow down while the new way hardly changes.
+1. **Nearby drivers:** go from 40 drivers to 5,000 and watch the old way slow down while the new way hardly changes.
+2. **Choosing the driver:** make drivers say no, and do the heap swaps yourself.
 
 [![Demo: the old way and the new way side by side](ride-app/playground/screenshot.png)](https://thetechsketch.pages.dev)
 

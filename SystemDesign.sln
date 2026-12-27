@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ride-app", "ride-app", "{65F8A1B3-939A-49DC-B3C1-E838D7A0579B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RideApp", "ride-app\src\RideApp.csproj", "{A8F0D8CE-D03E-45B2-BD05-9238DB7960AB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Playground", "ride-app\playground\Playground.csproj", "{6A1A2D3D-5832-43B2-99C6-239D4A6BB507}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A8F0D8CE-D03E-45B2-BD05-9238DB7960AB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8F0D8CE-D03E-45B2-BD05-9238DB7960AB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8F0D8CE-D03E-45B2-BD05-9238DB7960AB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8F0D8CE-D03E-45B2-BD05-9238DB7960AB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A1A2D3D-5832-43B2-99C6-239D4A6BB507}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A1A2D3D-5832-43B2-99C6-239D4A6BB507}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A1A2D3D-5832-43B2-99C6-239D4A6BB507}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A1A2D3D-5832-43B2-99C6-239D4A6BB507}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A8F0D8CE-D03E-45B2-BD05-9238DB7960AB} = {65F8A1B3-939A-49DC-B3C1-E838D7A0579B}
+		{6A1A2D3D-5832-43B2-99C6-239D4A6BB507} = {65F8A1B3-939A-49DC-B3C1-E838D7A0579B}
+	EndGlobalSection
+EndGlobal

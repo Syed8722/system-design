@@ -1,14 +1,21 @@
 using System.Globalization;
+using RideApp.ChoosingDriver;
 using RideApp.Common;
 using RideApp.NearbyDrivers;
 
 // dotnet run                 book a ride from the middle of the city
 // dotnet run -- 12.5 8       book a ride from x = 12.5 km, y = 8 km
 // dotnet run -- experiment   run the test behind the numbers in episode 1
+// dotnet run -- heap         run the test behind the numbers in episode 2
 
 if (args is ["experiment"])
 {
     Experiment.Run();
+    return;
+}
+if (args is ["heap"])
+{
+    HeapExperiment.Run();
     return;
 }
 
@@ -37,6 +44,23 @@ Console.WriteLine($"Rider at ({rider.X:0.##}, {rider.Y:0.##}). Checked {checks} 
 Console.WriteLine($"{nearby.Count} within {RadiusKm} km. The closest five:");
 foreach (int id in nearby.OrderBy(id => city.Drivers[id].DistanceTo(rider)).Take(5))
     Console.WriteLine($"  Driver {id,4}   {city.Drivers[id].DistanceTo(rider) * 1000:F0} m away");
+
+// Episode 2: which of them gets the ride?
+var waiting = new DriverHeap(new FastestPickupFirst()); // try new ClosestFirst() here
+foreach (int id in nearby)
+{
+    double km = city.Drivers[id].DistanceTo(rider);
+    int minutes = 1 + (int)(km * 6) + new Random(id).Next(8); // made-up roads and traffic
+    waiting.Add(new DriverOption($"Driver {id}", km, minutes));
+}
+
+Console.WriteLine();
+Console.WriteLine("Asking the fastest driver first. The first two say no:");
+for (int ask = 1; ask <= 3 && waiting.Count > 0; ask++)
+{
+    var driver = waiting.RemoveBest();
+    Console.WriteLine($"  {driver.Name,-12} {driver.PickupMinutes,2} min away, {driver.DistanceKm * 1000:F0} m   {(ask < 3 ? "no" : "yes, ride confirmed")}");
+}
 
 static bool TryReadKm(string text, out double km) =>
     double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out km) && km is >= 0 and <= CityKm;
