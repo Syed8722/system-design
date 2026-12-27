@@ -9,6 +9,16 @@ Each app starts tiny and gains one part per episode. The episodes go with short 
 |---|---|---|---|---|---|
 | 1 | How does it find drivers near you? | Grid + hash map | [Episode 1](ride-app/episodes/01-nearby-drivers.md) | [Watch](https://youtube.com/shorts/hmf0ouqFJ4U) | tag `episode-01` |
 
+## Try it in your browser
+
+**https://thetechsketch.pages.dev** (works on a phone too, nothing to install)
+
+Compare the old way (one list) with the new way (squares), one step at a time. Go from 40 drivers to 5,000 and watch the old way slow down while the new way hardly changes.
+
+[![Demo: the old way and the new way side by side](ride-app/playground/screenshot.png)](https://thetechsketch.pages.dev)
+
+To run it on your computer and use breakpoints, see [the playground folder](ride-app/playground).
+
 ## Run it
 
 You need the [.NET 8 SDK](https://dotnet.microsoft.com/download).
@@ -21,6 +31,7 @@ dotnet run
 ## How it is organised
 
 - `ride-app/src` is one app that grows. Each folder inside it is one part.
+- `ride-app/playground` is the demo above. On your computer it uses the same `DriverGrid.cs` as the app.
 - `ride-app/episodes` explains each part: the problem, the idea and something to try.
 - Each episode has a tag, so you can see the app exactly as it was in that video:
 
