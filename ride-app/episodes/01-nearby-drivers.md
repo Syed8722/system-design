@@ -21,6 +21,10 @@ dotnet run -- 12.5 8        # a rider somewhere else
 dotnet run -- experiment    # the test behind the numbers below
 ```
 
+## See it
+
+The [demo](https://thetechsketch.pages.dev/nearby-drivers/) compares both ways, one step at a time, and shows what each main object holds.
+
 ## Result
 
 5,000 simulated drivers in a 30 x 30 km city (first run of the experiment):
@@ -40,5 +44,6 @@ dotnet run -- experiment    # the test behind the numbers below
 
 - Drivers are spread evenly here. Real cities are not even.
 - The map is flat. For real latitude and longitude, use a library such as [H3](https://h3geo.org).
+- If nobody is within 1 km, the search returns an empty list. What the app should do then is episode 4.
 
 **Next:** several drivers are nearby. Which one gets the ride?

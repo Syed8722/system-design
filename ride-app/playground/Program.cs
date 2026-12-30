@@ -49,6 +49,8 @@ app.MapGet("/search", (double x, double y, int rings) =>
     }
 });
 
+app.MapChoosingDriver(); // episode 2
+
 Console.WriteLine("Open http://localhost:5080");
 app.Run();
 

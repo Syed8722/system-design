@@ -5,8 +5,11 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <!-- The same files as the ride app, so breakpoints in DriverGrid.cs work here. -->
+    <!-- The same files as the ride app, so breakpoints in them work here. -->
     <Compile Include="../src/Common/Point.cs" Link="Shared/Point.cs" />
     <Compile Include="../src/NearbyDrivers/DriverGrid.cs" Link="Shared/DriverGrid.cs" />
+    <Compile Include="../src/ChoosingDriver/DriverOption.cs" Link="Shared/DriverOption.cs" />
+    <Compile Include="../src/ChoosingDriver/DriverRanking.cs" Link="Shared/DriverRanking.cs" />
+    <Compile Include="../src/ChoosingDriver/DriverHeap.cs" Link="Shared/DriverHeap.cs" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="description" content="Why the closest driver is not always yours, and how a heap keeps the fastest one ready.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Why the closest driver isn't always yours">
+<meta property="og:description" content="Try it: make drivers say no, and watch a heap find the next one.">
+<meta property="og:url" content="https://thetechsketch.pages.dev/choosing-the-driver/">
+<meta property="og:image" content="https://thetechsketch.pages.dev/choosing-the-driver/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://thetechsketch.pages.dev/choosing-the-driver/">
+<title>Why the closest driver isn't always yours</title>
+<style>
+:root { --old: #ffb938; --new: #4cc9f0; --ok: #3ddc97; --bad: #ff5a47 }
+* { box-sizing: border-box }
+body { margin: 0; background: #0c1a1e; color: #e8f1f1; font: 15px/1.45 "Segoe UI", system-ui, sans-serif }
+main { max-width: 1500px; margin: auto; padding: 16px 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .62fr); gap: 14px 22px; align-items: start }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
+h1 { font-size: 21px; margin: 0 } h2 { font-size: 17px; margin: 0; padding-left: 10px; border-left: 5px solid } .new h2, .tree h2 { border-color: var(--new) } .race h2 { border-color: #2fd4c6 }
+h3 { font: 600 15px Consolas, monospace; margin: 8px 0 0 } .new h3 { color: var(--new) } p { margin: 1px 0 6px; color: #a9bfc3 }
+.go, .options { display: flex; flex-wrap: wrap; gap: 8px 9px; align-items: center } .race { grid-column: 1 / -1; border-top: 1px solid #26434a; padding-top: 18px; margin-top: 6px }
+button { font: inherit; color: #e8f1f1; background: #1d353b; border: 1px solid #34565e; border-radius: 7px; padding: 6px 12px; cursor: pointer }
+button:hover:enabled { border-color: #7fb0b8 } button.main { background: #2fd4c6; border-color: #2fd4c6; color: #06201d; font-weight: 600 }
+button:disabled { opacity: .4; cursor: default } :focus-visible { outline: 3px solid #fff; outline-offset: 1px }
+.pick { display: inline-flex } .pick button { border-radius: 0; margin-left: -1px } .pick button:first-of-type { border-radius: 7px 0 0 7px; margin-left: 8px } .pick button:last-of-type { border-radius: 0 7px 7px 0 }
+button[aria-pressed=true] { background: #e8f1f1; color: #0c1a1e; border-color: #e8f1f1; font-weight: 600 }
+label, .pick { align-items: center } label { display: flex; gap: 7px } input[type=range] { width: 100px; accent-color: #2fd4c6 } output { min-width: 20px; font-weight: 600 }
+svg { width: 100%; display: block; background: #14262b; border-radius: 10px; user-select: none; -webkit-user-select: none } svg text { pointer-events: none }
+.node, .car { cursor: pointer; transition: transform .45s ease-in-out, opacity .35s } .node rect, .car rect { transition: fill .2s, stroke .2s }
+.node.hot rect, .car.hot .halo { stroke: #fff; stroke-width: 4 } .node.wrong { animation: shake .35s }
+@keyframes shake { 25% { translate: -7px } 75% { translate: 7px } }
+#say { min-height: 72px; margin: 10px 0 }
+.ask { background: #24183a; border: 1px solid #a77be0; border-radius: 10px; padding: 11px 14px } .ask > b:first-child { font-size: 18px }
+.ask a { display: inline-block; margin-top: 8px; background: #e8f1f1; color: #24183a; font-weight: 600; text-decoration: none; border-radius: 7px; padding: 6px 12px }
+.track { display: grid; grid-template-columns: 46px 1fr 150px; gap: 9px 12px; align-items: center; margin: 14px 0; max-width: 980px } .track i { height: 20px; border-radius: 5px; background: #1b3238; overflow: hidden } .track i b { display: block; height: 100%; width: 0 } .track span:nth-child(3n) { font-variant-numeric: tabular-nums }
+#b1 { background: var(--old) } #b2 { background: var(--new) } #verdict { min-height: 46px; color: #e8f1f1; font-size: 16px } .start { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center } #size { width: 190px } #sizeText { min-width: 52px }
+.rows { display: grid; gap: 2px; font: 13px/1.6 Consolas, monospace } .rows div { padding: 0 7px; border-radius: 4px; background: #13262b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid transparent; cursor: pointer; transition: background .2s }
+.new .now { background: var(--new); color: #0b1f26 } .rows .best { background: #14553f; border-color: var(--ok) } .rows .hot { outline: 2px solid #fff; outline-offset: -2px }
+table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums } td, th { text-align: right; padding: 3px 16px 3px 0; font-weight: 400 } th { color: #a9bfc3 } table[hidden] { display: none }
+footer { grid-column: 1 / -1; color: #a9bfc3 } footer a { color: #8fdcf5 }
+@media (max-width: 1000px) {
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom)) }
+  main { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px }
+  header, .map { display: contents } h1 { order: 1 } #map, #say { order: 2; margin: 0 } .tree { order: 3 } .options { order: 4; gap: 10px 14px } .new { order: 5 } .race { order: 6 } footer { order: 7 }
+  .track { grid-template-columns: 40px 1fr 104px } .start button { min-height: 44px; padding: 6px 20px }
+  #say { min-height: 48px } .go { position: fixed; inset: auto 0 0; z-index: 5; flex-wrap: nowrap; background: #0c1a1e; border-top: 1px solid #34565e; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)) } .go button { flex: 1; min-height: 46px; padding: 5px } .go .main { flex: 1.35 }
+  .options button { min-height: 40px } input[type=checkbox] { width: 20px; height: 20px } .rows { font-size: 12px } .rows div { line-height: 24px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+<body>
+<script src="/demos.js"></script>
+<main>
+<header>
+  <h1>Who gets the ride?</h1>
+  <div class="go"><button class="main" id="no">Driver says no</button><button id="yes">Says yes</button><button id="online">New driver</button></div>
+  <div class="options">
+    <span class="pick" role="group" aria-label="Rank drivers by">Best means<button id="byTime" aria-pressed="true">fastest pickup</button><button id="byDistance" aria-pressed="false">closest</button></span>
+    <label><input type="checkbox" id="mine"> Let me do the swaps</label>
+    <label>Drivers <input type="range" id="count" min="9" max="31" value="9"><output id="countText">9</output></label>
+    <label>Speed <input type="range" id="speed" min="1" max="10" value="5"></label>
+    <button id="reset">Reset</button>
+  </div>
+</header>
+<section class="map">
+  <svg id="map" aria-label="Map with a rider, a river, a bridge and nearby drivers"></svg>
+  <div id="say" role="status"></div>
+</section>
+<section class="tree"><h2>A heap keeps the best on top</h2><p>One rule: every parent is better than its children.</p><svg id="tree" aria-label="The heap drawn as a tree"></svg></section>
+<section class="new"><h2>In memory</h2><h3>_heap</h3><p>Just a list. Children of i: 2i + 1 and 2i + 2</p><div class="rows" id="heap"></div></section>
+<section class="race">
+  <h2>Is a heap worth it? Race it against a plain list</h2>
+  <p>The best driver says no. The list looks at everyone again. The heap repairs itself. Both do one check at the same speed.</p>
+  <div class="start"><label>Drivers waiting <input type="range" id="size" min="0" max="100" value="67"><output id="sizeText"></output></label><button class="main" id="start">Start the race</button></div>
+  <div class="track"><span>List</span><i><b id="b1"></b></i><span id="n1"></span><span>Heap</span><i><b id="b2"></b></i><span id="n2"></span></div>
+  <p id="verdict" role="status"></p>
+  <table id="runs" hidden><thead><tr><th>Drivers waiting</th><th style="color:var(--old)">List checked</th><th style="color:var(--new)">Heap checked</th></tr></thead><tbody></tbody></table>
+</section>
+<footer>The heap here is the same logic as <a href="https://github.com/Syed8722/system-design/blob/main/ride-app/src/ChoosingDriver/DriverHeap.cs">DriverHeap.cs</a>. Pickup times here are made up. <a href="https://github.com/Syed8722/system-design">All the code</a></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
+const phone = () => innerWidth < 640, withCSharp = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+// x and y are km from the rider. The river runs at x = 0.22, and the only bridge is at y = -1.17.
+const first = [['Ravi', -.58, -.11, 3], ['Asha', -.75, .03, 4], ['Meena', -.39, .58, 6], ['Kumar', -.58, .39, 5], ['John', -.58, -.61, 8], ['Fatima', .47, .13, 9], ['Arun', -.11, -.81, 7], ['Divya', .89, -.31, 10], ['Imran', .56, .58, 11]];
+const more = 'Priya,Sara,Vijay,Anu,David,Leela,Manoj,Nisha,Omar,Pooja,Raj,Sneha,Tariq,Uma,Varun,Wasim,Yash,Zoya,Kiran,Deepa,Farhan,Geeta,Hari,Isha,Joel,Kavya,Lata,Mohan,Neha,Om,Rita,Sunil,Tara,Usha,Vani'.split(',');
+let people = {}, st, heap = [], list = [], busy = false, booked = false, message = '', hot = null, mark = {}, waitTap = null, spare = 0, rank = 'time', leaving = null;
+
+/* The same logic as DriverHeap.cs and WaitingList.cs, for when the page is hosted without C#. */
+const score = d => rank === 'distance' ? d.distanceKm : d.pickupMinutes;
+const inBrowser = {
+  start(drivers) { this.heap = []; this.checks = 0; drivers.forEach(d => this.add(d)); return this.state([]) },
+  add(d) {
+    const h = this.heap, swaps = []; h.push(d);
+    for (let c = h.length - 1; c > 0;) { const p = (c - 1) >> 1; if (!this.better(c, p)) break; this.swap(c, p, swaps); c = p }
+    return swaps;
+  },
+  no() {
+    const h = this.heap, swaps = [], last = h.pop(); if (h.length) h[0] = last;
+    for (let p = 0; ;) {
+      const l = 2 * p + 1, r = l + 1; let w = p;
+      if (l < h.length && this.better(l, w)) w = l; if (r < h.length && this.better(r, w)) w = r;
+      if (w === p) break; this.swap(p, w, swaps); p = w;
+    }
+    return this.state(swaps);
+  },
+  better(a, b) { this.checks++; return score(this.heap[a]) < score(this.heap[b]) },
+  swap(a, b, swaps) { const h = this.heap; [h[a], h[b]] = [h[b], h[a]]; swaps.push({ from: a, to: b }) },
+  state(swaps) { return { heap: this.heap.map(d => d.name), swaps, checks: this.checks } },
+  race(count) { // shuffled, with no two times the same, so both must give the same answer
+    const times = Array.from({ length: count }, (_, i) => i + 1); for (let i = count - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [times[i], times[j]] = [times[j], times[i]] }
+    const heap = Object.create(inBrowser), by = rank; rank = 'time'; heap.start(times.map(m => ({ name: 'Driver ' + m, pickupMinutes: m, distanceKm: 0 })));
+    const left = times.filter(m => m !== 1), before = heap.checks; let best = Infinity, checks = 0; for (const m of left) { checks++; if (m < best) best = m }
+    heap.no(); rank = by; return { list: checks, heap: heap.checks - before, same: heap.heap[0].pickupMinutes === best };
+  }
+};
+const option = n => ({ name: n, distanceKm: people[n].distanceKm, pickupMinutes: people[n].pickupMinutes });
+async function call(what, data) {
+  if (!withCSharp) return what === 'race' ? inBrowser.race(data) : what === 'start' ? inBrowser.start(data.drivers) : what === 'no' ? inBrowser.no() : inBrowser.state(inBrowser.add(data));
+  const r = await fetch('/choosing/' + (what === 'race' ? 'race?drivers=' + data : what), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data ?? {}) });
+  if (!r.ok) throw Error(r.status); return r.json();
+}
+
+const acrossRiver = p => p.x > .22;
+const path = p => acrossRiver(p) ? [[0, 0], [0, -1.17], [p.x, -1.17], [p.x, p.y]] : [[0, 0], [p.x, 0], [p.x, p.y]];
+const person = (name, x, y, pickupMinutes) => people[name] = { x, y, pickupMinutes, distanceKm: +Math.hypot(x, y).toFixed(2) };
+const value = n => rank === 'distance' ? people[n].distanceKm.toFixed(2) + ' km' : people[n].pickupMinutes + ' min';
+const reach = () => st && Object.keys(people).length > 11 ? 1.9 : 1.35;
+const say = h => { message = h; if (!hot) $('say').innerHTML = h };
+
+function makePeople(count) {
+  people = {}; spare = 0; first.forEach(p => person(...p));
+  let seed = 7; const random = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647 }, extra = [];
+  while (extra.length < count - 9) {
+    const x = -1.75 + random() * 3.5, y = -1.7 + random() * 3.4, d = Math.hypot(x, y);
+    if (d < 1.05 || d > 1.85 || Math.abs(x - .22) < .22 || [...Object.values(people), ...extra].some(q => Math.hypot(q.x - x, q.y - y) < .33)) continue;
+    extra.push({ x: +x.toFixed(2), y: +y.toFixed(2) });
+  }
+  const km = p => path(p).slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - path(p)[i][0], q[1] - path(p)[i][1]), 0);
+  extra.sort((a, b) => km(a) - km(b)).forEach((p, i) => p.minutes = 12 + i);
+  extra.sort((a, b) => a.x * 7 % 1 - b.x * 7 % 1).forEach(p => person(more[spare++], p.x, p.y, p.minutes));
+  return Object.keys(people);
+}
+
+/* ---------- drawing ---------- */
+const W = () => phone() ? 520 : 1000;
+function place(i, n) { // where position i of the heap sits in the drawing
+  const level = Math.floor(Math.log2(i + 1)), slots = 2 ** level;
+  return [(i + 1 - slots + .5) * W() / slots, 46 + level * (phone() ? 92 : 98)];
+}
+function nodeSize(n) { const slots = 2 ** Math.floor(Math.log2(Math.max(1, n))); return Math.min(phone() ? 92 : 122, W() / slots - 5) }
+const nodes = new Map(), cars = new Map();
+function keep(map, box, name, make) { if (!map.has(name)) { box.insertAdjacentHTML('beforeend', make(name)); map.set(name, box.lastElementChild) } return map.get(name) }
+function prune(map, names) { for (const [n, e] of map) if (!names.includes(n)) { e.remove(); map.delete(n) } }
+
+function draw() {
+  const n = heap.length, best = heap[0], size = nodeSize(Math.max(n, leaving ? n + 1 : n)), levels = Math.floor(Math.log2(Math.max(1, n))) + 1;
+  // tree
+  $('tree').setAttribute('viewBox', `0 0 ${W()} ${Math.max(3, levels) * (phone() ? 92 : 98) + 4}`);
+  let lines = '';
+  for (let i = 1; i < n; i++) { const a = place((i - 1) >> 1), b = place(i), on = mark.swap && mark.swap.includes(i) && mark.swap.includes((i - 1) >> 1); lines += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${on ? '#ffb938' : '#3f6a72'}" stroke-width="${on ? 7 : 3}"/>` }
+  $('lines').innerHTML = lines;
+  prune(nodes, leaving ? [...heap, leaving] : heap);
+  for (const name of leaving ? [...heap, leaving] : heap) {
+    const e = keep(nodes, $('nodes'), name, x => `<g class="node" data-d="${x}"><rect rx="12"/><text text-anchor="middle" font-weight="700" fill="#fff"></text><text text-anchor="middle" fill="#b9ced2"></text></g>`), i = heap.indexOf(name), [x, y] = name === leaving ? [W() / 2 + size * 1.5, 40] : place(i);
+    const [rect, a, b] = e.children, small = size < 70, h = small ? 40 : 58;
+    e.style.transform = `translate(${x}px, ${y}px)`; e.style.opacity = name === leaving ? .25 : 1;
+    rect.setAttribute('x', -size / 2); rect.setAttribute('y', -h / 2); rect.setAttribute('width', size); rect.setAttribute('height', h);
+    a.textContent = small && !phone() ? people[name].pickupMinutes && rank === 'time' ? people[name].pickupMinutes : people[name].distanceKm : size < 60 ? rank === 'time' ? people[name].pickupMinutes : people[name].distanceKm : value(name); a.setAttribute('font-size', small ? (phone() ? 18 : 20) : size < 100 ? 22 : 24); a.setAttribute('y', small ? 7 : 1);
+    b.textContent = small ? '' : name; b.setAttribute('font-size', phone() ? 18 : 16); b.setAttribute('y', 21);
+    rect.style.fill = i === 0 && !mark.moving ? '#14553f' : name === mark.moving ? '#5a4310' : mark.choices?.includes(i) ? '#123c4a' : '#15272c';
+    rect.style.stroke = name === leaving ? '#ff5a47' : i === 0 && !mark.moving ? '#3ddc97' : name === mark.moving ? '#ffb938' : mark.choices?.includes(i) ? '#4cc9f0' : '#5d868e'; rect.style.strokeWidth = 3;
+  }
+  // map
+  const r = reach(), S = 200, short = phone() && r < 1.5; // on a phone, leave room for the tree
+  $('map').setAttribute('viewBox', `${-r * S} ${-(short ? 1.3 : r) * S} ${2 * r * S} ${(short ? 2.12 : 2 * r) * S}`);
+  let g = ''; for (let k = -2; k <= 2.01; k += .39) g += `<path d="M${k * S} -420V420M-420 ${k * S}H420" stroke="#28464d" stroke-width="13"/>`;
+  g += `<path d="M44 -420V420" stroke="#1d6a8c" stroke-width="30"/><path d="M44 -420V420" stroke="#5fb2d3" stroke-width="2" stroke-dasharray="14 22" opacity=".6"/><rect x="18" y="${-1.17 * S - 13}" width="52" height="26" rx="3" fill="#8aa7ad"/><text x="76" y="${-1.17 * S - 16}" font-size="15" fill="#c9d8da">bridge</text>`;
+  if (best && !mark.moving) { const p = people[best], bad = rank === 'distance' && acrossRiver(p); g += `<path d="M${path(p).map(q => q[0] * S + ' ' + q[1] * S).join('L')}" fill="none" stroke="${bad ? '#ff5a47' : '#3ddc97'}" stroke-width="6" stroke-linejoin="round" stroke-dasharray="${bad ? '' : '11 8'}"/>` }
+  $('ground').innerHTML = g;
+  prune(cars, leaving ? [...heap, leaving] : heap);
+  for (const name of leaving ? [...heap, leaving] : heap) {
+    const p = people[name], e = keep(cars, $('cars'), name, x => `<g class="car" data-d="${x}"><circle class="halo" r="21" fill="transparent"/><rect x="-9" y="-14" width="18" height="28" rx="5" stroke="#0b1417"/><rect x="-6" y="-7" width="12" height="6" rx="2" fill="#1b2b31"/><text y="${x === 'Ravi' || x === 'Kumar' ? -20 : 31}" font-size="15" text-anchor="middle" fill="#e8f1f1" stroke="#0c1a1e" stroke-width="3" paint-order="stroke"></text></g>`);
+    e.style.transform = `translate(${p.x * S}px, ${p.y * S}px)`; e.style.opacity = name === leaving ? .3 : 1; e.children[1].style.fill = name === best && !mark.moving ? 'var(--ok)' : name === mark.moving ? 'var(--old)' : '#f3f7f7';
+    e.lastElementChild.textContent = heap.length > 15 ? value(name) : `${name} ${value(name)}`;
+  }
+  // objects
+  const row = (n, i, c) => `<div data-d="${n}" class="${c}">${i} → ${n}, ${phone() ? value(n) : `${people[n].pickupMinutes} min, ${people[n].distanceKm.toFixed(2)} km`}</div>`;
+  $('heap').innerHTML = heap.map((n, i) => row(n, i, mark.swap?.includes(i) || n === mark.moving ? 'now' : i === 0 && !mark.moving ? 'best' : '')).join('');
+  $('no').disabled = $('yes').disabled = busy || booked || !heap.length; $('online').disabled = busy || booked || heap.length >= (phone() ? 15 : 31);
+  $('byTime').setAttribute('aria-pressed', rank === 'time'); $('byDistance').setAttribute('aria-pressed', rank === 'distance'); $('count').disabled = $('byTime').disabled = $('byDistance').disabled = busy;
+  light();
+}
+$('tree').innerHTML = '<g id="lines"></g><g id="nodes"></g>';
+$('map').innerHTML = '<g id="ground"></g><circle r="200" fill="none" stroke="#3ddc97" stroke-width="2" stroke-dasharray="7 6" opacity=".6"/><g id="cars"></g><circle r="13" fill="#fff"/><circle r="9" fill="#2b7de9"/>';
+
+function light() {
+  document.querySelectorAll('.hot').forEach(e => e.classList.remove('hot'));
+  if (!hot || !people[hot] || !heap.includes(hot)) { $('say').innerHTML = message; return }
+  document.querySelectorAll(`[data-d="${hot}"]`).forEach(e => e.classList.add('hot'));
+  const p = people[hot], i = heap.indexOf(hot);
+  $('say').innerHTML = `<b>${hot}</b>: ${p.distanceKm.toFixed(2)} km away, ${p.pickupMinutes} minutes to reach you${acrossRiver(p) ? ', because of the river' : ''}.<br>In the heap: position ${i}.` + (i ? ` Parent: ${heap[(i - 1) >> 1]}, position ${(i - 1) >> 1}.` : ' That is the top.');
+}
+document.addEventListener('pointerover', e => { const t = e.target.closest?.('[data-d]'), next = waitTap ? null : t?.dataset.d ?? null; if (next !== hot) { hot = next; light() } });
+
+/* ---------- what happens ---------- */
+const pause = f => sleep(f * 1500 / $('speed').value ** 1.1);
+const asking = () => {
+  const n = heap[0]; if (!n) return say('Nobody is left. Press <b>New driver</b> or <b>Reset</b>.');
+  const p = people[n];
+  say(rank === 'distance' && acrossRiver(p)
+    ? `<b style="color:#ff8a7a">${n} is the closest: ${p.distanceKm.toFixed(2)} km. But the river is in the way, so it takes ${p.pickupMinutes} minutes.</b><br>Switch "Best means" to <b>fastest pickup</b> and see who should get the ride.`
+    : `<b>Asking ${n}:</b> ${value(n)} away. What does ${n} say?`);
+};
+async function begin() {
+  busy = true; const names = makePeople(+$('count').value); mark = {}; leaving = null; booked = false; waitTap = null;
+  nodes.forEach(e => e.remove()); cars.forEach(e => e.remove()); nodes.clear(); cars.clear();
+  await load(names);
+}
+async function load(names) {
+  st = await call('start', { rankBy: rank, drivers: names.map(option) });
+  list = [...names]; heap = [...st.heap]; busy = false; asking(); draw();
+}
+// The C# has already done the work. This replays it slowly, or lets you do the swaps.
+async function replay(moving, sinking) {
+  const hands = $('mine').checked;
+  let done = 0; mark = { moving };
+  for (const s of st.swaps) {
+    const at = heap.indexOf(moving), kids = [2 * at + 1, 2 * at + 2].filter(i => i < heap.length);
+    mark.choices = sinking ? kids : [(at - 1) >> 1]; mark.swap = null; draw();
+    if (hands) {
+      say(sinking ? `<b>Your turn.</b> ${moving} is on top, but ${value(moving)} is not the best. Tap the driver who should move up.` : `<b>Your turn.</b> ${moving} is better than the parent. Tap the parent to swap.`);
+      await new Promise(ok => waitTap = name => {
+        if (heap[s.to] === name) { waitTap = null; ok(); return }
+        const e = nodes.get(name); e?.classList.remove('wrong'); void e?.getBoundingClientRect(); e?.classList.add('wrong');
+        say(mark.choices.includes(heap.indexOf(name)) ? `Not ${name}. If ${name} (${value(name)}) goes up, the parent would be worse than ${heap[s.to]} (${value(heap[s.to])}). Pick the better child.` : 'Only a driver joined to the orange one can swap. Those are the blue ones.');
+      });
+    } else await pause(.45);
+    mark.swap = [s.from, s.to]; [heap[s.from], heap[s.to]] = [heap[s.to], heap[s.from]]; done++;
+    say(`<b style="color:var(--new)">Swap ${done}.</b> ${sinking ? `${heap[s.from]} moves up, ${moving} moves down` : `${moving} climbs past ${heap[s.from]}`}.`);
+    draw(); await pause(.75);
+  }
+  mark = {};
+  if (heap.join() !== st.heap.join()) { console.error('The replay does not match'); heap = [...st.heap] }
+}
+const guard = f => async (...a) => { try { await f(...a) } catch (e) { busy = false; console.error(e); say(withCSharp ? '<b>No answer from the C# app.</b> It may be stopped, or running an older version. In Visual Studio press Shift+F5, then F5, and reload this page.' : 'Something went wrong. Press Reset.') } };
+
+$('no').onclick = guard(async () => {
+  if (busy || !heap.length) return; busy = true; hot = null;
+  const gone = heap[0], before = st.checks; st = await call('no'); leaving = gone;
+  list = list.filter(n => n !== gone); const last = heap.pop(); if (heap.length) heap[0] = last;
+  mark = heap.length > 1 ? { moving: last } : {};
+  say(`<b>${gone} said no.</b>` + (heap.length > 1 ? ` The last driver, ${last}, takes the empty place on top.` : '')); draw(); await pause(1); leaving = null;
+  if (heap.length) await replay(last, true);
+  busy = false; draw(); asking();
+  if (heap.length) say(message + `<br>The heap found ${heap[0]} with ${st.checks - before} checks and ${st.swaps.length} ${st.swaps.length === 1 ? 'swap' : 'swaps'}.`);
+});
+$('yes').onclick = () => {
+  booked = true; const n = heap[0];
+  say(`<div class="ask"><b>${n} is on the way. But what if someone else booked ${n} at the same moment?</b><br>Two riders, one driver. We answer this in <b>episode 3</b>.<br><a href="https://youtube.com/@thetechsketch" target="_blank" rel="noopener">Follow The Tech Sketch</a></div>`); draw();
+};
+$('online').onclick = guard(async () => {
+  if (busy) return; busy = true; hot = null;
+  const used = new Set(heap.map(n => people[n].pickupMinutes)), name = more[spare++] ?? 'Driver ' + spare;
+  const free = Array.from({ length: 60 }, (_, i) => i + 1).filter(m => !used.has(m)); // times nobody has yet; there are never more than 31 drivers
+  const minutes = free.includes(2) && !used.has(1) ? 2 : free[Math.floor(Math.random() * 6)];
+  let x, y, tries = 0; do { const far = minutes > 8; x = far ? .5 + Math.random() * .7 : -1.1 + Math.random() * 1.05; y = -.9 + Math.random() * 1.8; if (minutes === 2) { x = -.22 - Math.random() * .1; y = -.31 } } while (++tries < 60 && minutes !== 2 && (Math.hypot(x, y) < .3 || heap.some(n => Math.hypot(people[n].x - x, people[n].y - y) < .24)));
+  person(name, +x.toFixed(2), +y.toFixed(2), minutes);
+  st = await call('online', option(name)); list.push(name); heap.push(name); mark = { moving: name };
+  say(`<b>${name} comes online</b>, ${value(name)} away. Add at the bottom, then climb.`); draw(); await pause(1);
+  await replay(name, false); busy = false; draw(); asking();
+  say(message + `<br>${name} climbed ${st.swaps.length} ${st.swaps.length === 1 ? 'step' : 'steps'}. ${st.swaps.length ? '' : 'The parent is already better, so nothing moves.'}`);
+});
+/* ---------- the race ---------- */
+const n0 = n => n.toLocaleString('en-US'), runs = new Map(); let racing = 0;
+const size = () => { const n = 9 * (10000 / 9) ** ($('size').value / 100), u = n < 20 ? 1 : n < 100 ? 10 : n < 1000 ? 50 : n < 9900 ? 100 : 10000; return Math.max(9, Math.round(n / u) * u) };
+const clearRace = () => { racing++; $('start').disabled = false; $('sizeText').textContent = n0(size()); $('b1').style.width = $('b2').style.width = 0; $('n1').textContent = $('n2').textContent = $('verdict').textContent = '' };
+$('size').oninput = clearRace;
+$('start').onclick = guard(async () => {
+  clearRace(); const id = racing, count = size(); $('start').disabled = true;
+  let done;
+  try { done = await call('race', count) } catch (e) { // say it here, next to the button, not at the top of the page
+    console.error(e); $('start').disabled = false;
+    $('verdict').innerHTML = withCSharp ? '<b>No answer from the C# app.</b> It may be stopped, or running an older version. In Visual Studio press Shift+F5, then F5, and reload this page.' : 'Something went wrong. Reload the page.'; return;
+  }
+  if (id !== racing) return; if (!done.same) console.error('The two ways disagree');
+  const seconds = Math.min(8, 1.5 + Math.log10(count / 9) * 2.1), speed = Math.max(done.list, done.heap) / seconds, began = performance.now(), quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  await new Promise(ok => (function tick() {
+    if (id !== racing) return ok();
+    const checks = quick ? Infinity : (performance.now() - began) / 1000 * speed;
+    for (const [b, n, all] of [['b1', 'n1', done.list], ['b2', 'n2', done.heap]]) { const now = Math.min(all, Math.floor(checks)); $(b).style.width = now / all * 100 + '%'; $(n).textContent = now < all ? `${n0(now)} checked` : `Done: ${n0(all)}` }
+    checks < Math.max(done.list, done.heap) ? requestAnimationFrame(tick) : ok();
+  })());
+  if (id !== racing) return; $('start').disabled = false;
+  $('verdict').innerHTML = done.list < done.heap * 3 ? `<b>Almost the same.</b> With ${n0(count)} drivers, a plain list is fine.` : `<b>The list checked ${n0(done.list)} drivers. The heap checked ${done.heap}.</b> ${count < 300 ? 'The gap is starting to show.' : 'Now the heap is worth it.'} It does do a little extra work each time a driver joins.`;
+  runs.set(count, done); $('runs').hidden = false;
+  $('runs').tBodies[0].innerHTML = [...runs].sort((a, b) => a[0] - b[0]).map(([n, d]) => `<tr><td>${n0(n)}</td><td>${n0(d.list)}</td><td>${n0(d.heap)}</td></tr>`).join('');
+});
+clearRace();
+
+$('tree').onclick = e => { const t = e.target.closest('.node'); if (t && waitTap) waitTap(t.dataset.d) };
+const setRank = guard(async r => { if (busy || rank === r) return; rank = r; booked = false; busy = true; hot = null; await load(list) });
+$('byTime').onclick = () => setRank('time'); $('byDistance').onclick = () => setRank('distance');
+$('count').oninput = () => $('countText').textContent = $('count').value;
+$('count').onchange = guard(begin);
+$('reset').onclick = () => location.reload();
+if (phone()) $('count').max = 15;
+let wasPhone = phone(); addEventListener('resize', () => { if (wasPhone !== phone()) { wasPhone = phone(); draw() } });
+guard(begin)();
+</script>
+</body>
+</html>
