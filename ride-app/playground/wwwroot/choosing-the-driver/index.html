@@ -32,7 +32,7 @@ svg { width: 100%; display: block; background: #14262b; border-radius: 10px; use
 .node.hot rect, .car.hot .halo { stroke: #fff; stroke-width: 4 } .node.wrong { animation: shake .35s }
 @keyframes shake { 25% { translate: -7px } 75% { translate: 7px } }
 #say { min-height: 72px; margin: 10px 0 }
-.ask { background: #24183a; border: 1px solid #a77be0; border-radius: 10px; padding: 11px 14px } .ask b { font-size: 18px }
+.ask { background: #24183a; border: 1px solid #a77be0; border-radius: 10px; padding: 11px 14px } .ask > b:first-child { font-size: 18px }
 .ask a { display: inline-block; margin-top: 8px; background: #e8f1f1; color: #24183a; font-weight: 600; text-decoration: none; border-radius: 7px; padding: 6px 12px }
 .track { display: grid; grid-template-columns: 46px 1fr 150px; gap: 9px 12px; align-items: center; margin: 14px 0; max-width: 980px } .track i { height: 20px; border-radius: 5px; background: #1b3238; overflow: hidden } .track i b { display: block; height: 100%; width: 0 } .track span:nth-child(3n) { font-variant-numeric: tabular-nums }
 #b1 { background: var(--old) } #b2 { background: var(--new) } #verdict { min-height: 46px; color: #e8f1f1; font-size: 16px } .start { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center } #size { width: 190px } #sizeText { min-width: 52px }
@@ -259,7 +259,7 @@ $('no').onclick = guard(async () => {
 });
 $('yes').onclick = () => {
   booked = true; const n = heap[0];
-  say(`<div class="ask"><b>${n} is on the way. But what if someone else booked ${n} at the same moment?</b><br>Two riders, one driver. Who wins?<br><a href="https://youtube.com/@thetechsketch" target="_blank" rel="noopener">Follow The Tech Sketch to find the answer</a></div>`); draw();
+  say(`<div class="ask"><b>${n} is on the way. But what if someone else booked ${n} at the same moment?</b><br>Two riders, one driver. We answer this in <b>episode 3</b>.<br><a href="https://youtube.com/@thetechsketch" target="_blank" rel="noopener">Follow The Tech Sketch</a></div>`); draw();
 };
 $('online').onclick = guard(async () => {
   if (busy) return; busy = true; hot = null;

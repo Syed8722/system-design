@@ -29,7 +29,7 @@ dotnet run -- heap    # the test behind the numbers below
 
 ## Result
 
-How many drivers we look at to find the next one after a "no", on average:
+How many drivers we look at to find the next one after a "no". This is the average when up to 100 drivers say no, one after another:
 
 | Drivers waiting | Plain list | Heap |
 |---|---|---|

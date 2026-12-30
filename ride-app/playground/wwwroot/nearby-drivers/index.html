@@ -35,7 +35,7 @@ svg text { pointer-events: none } .car, .rider { cursor: grab; transition: trans
 .car .body { transition: fill .2s } .car.hot .halo { stroke: #fff; stroke-width: 3 }
 .sq { transition: fill .2s } .sq.hot { stroke: #fff; stroke-width: 3 }
 #say { min-height: 70px; margin: 10px 0 }
-.ask { background: #24183a; border: 1px solid #a77be0; border-radius: 10px; padding: 11px 14px } .ask b { font-size: 18px }
+.ask { background: #24183a; border: 1px solid #a77be0; border-radius: 10px; padding: 11px 14px } .ask > b:first-child { font-size: 18px }
 .ask a { display: inline-block; margin-top: 8px; background: #e8f1f1; color: #24183a; font-weight: 600; text-decoration: none; border-radius: 7px; padding: 6px 12px }
 .race { display: grid; grid-template-columns: 66px 1fr 46px; gap: 7px 10px; align-items: center }
 .race i { display: block; height: 14px; border-radius: 4px; background: #1b3238; overflow: hidden } .race i b { display: block; height: 100%; width: 0; transition: width .15s }
@@ -312,7 +312,7 @@ function explain() {
   if (i < run.total) return say(`<b style="color:var(--old)">Old way:</b> next in the list is driver ${i - 1}. ${tell(i - 1)}.<br>` + (f ? `<b style="color:var(--new)">New way:</b> square ${f.square} holds driver ${f.id}. ${tell(f.id)}.` : `<b style="color:var(--new)">New way:</b> finished after ${run.fast.length} checks.`));
   record();
   const { oldWay, newWay } = run.answer, missed = oldWay.found.filter(id => !newWay.found.includes(id));
-  if (!oldWay.found.length) return say(`<div class="ask"><b>Nobody is within 1 km. What should the app do now?</b><br>Both ways found an empty list: ${n0(oldWay.checks)} checks and ${newWay.checks} checks. But the rider still needs a car.<br><a href="https://youtube.com/@thetechsketch" target="_blank" rel="noopener">Follow The Tech Sketch to find the answer</a></div>`);
+  if (!oldWay.found.length) return say(`<div class="ask"><b>Nobody is within 1 km. What should the app do now?</b><br>Both ways found an empty list: ${n0(oldWay.checks)} checks and ${newWay.checks} checks. But the rider still needs a car.<br>We answer this in <b>episode 4</b>.<br><a href="https://youtube.com/@thetechsketch" target="_blank" rel="noopener">Follow The Tech Sketch</a></div>`);
   say(missed.length
     ? `<b style="color:#ff8a7a">The new way missed ${missed.length} nearby: ${missed.join(', ')}.</b> They are across the line, in other squares. Tick the box at the top and search again.`
     : `<b>Same drivers found.</b> The old way checked ${n0(oldWay.checks)} drivers. The new way checked ${newWay.checks}, because it only read the highlighted squares.`);
@@ -359,8 +359,11 @@ $('empty').onclick = guard(async () => { // move the rider to a random place wit
     const p = { x: +(1 + Math.random() * (columns - 2)).toFixed(2), y: +(1 + Math.random() * (rows - 2)).toFixed(2) };
     if (st.list.every(d => Math.hypot(d.x - p.x, d.y - p.y) > 1.02)) spots.push(p);
   }
+  if (!spots.length && !big()) // a small city can have one tiny gap, so look at every point instead of guessing
+    for (let x = 1; x <= columns - 1; x += .02) for (let y = 1; y <= rows - 1; y += .02)
+      if (st.list.every(d => Math.hypot(d.x - x, d.y - y) > 1.02)) spots.push({ x: +x.toFixed(2), y: +y.toFixed(2) });
   if (!spots.length) { say('Everyone here has a driver nearby. Move <b>Drivers</b> up for a bigger city, then try again.'); draw(); return }
-  rider = spots[0]; lookAtRider(); say('The rider is somewhere quiet. Press <b>Find drivers</b>.'); draw();
+  rider = spots[Math.floor(Math.random() * spots.length)]; lookAtRider(); say('The rider is somewhere quiet. Press <b>Find drivers</b>.'); draw();
 });
 $('mini').onclick = e => {
   const b = $('mini').getBoundingClientRect(), { columns, rows } = st.city;
