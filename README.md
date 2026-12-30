@@ -33,7 +33,7 @@ dotnet run
 ## How it is organised
 
 - `ride-app/src` is one app that grows. Each folder inside it is one part.
-- `ride-app/playground` is the demo above. On your computer it uses the same `DriverGrid.cs` as the app.
+- `ride-app/playground` is the demo above. On your computer it uses the same `DriverGrid.cs` and `DriverHeap.cs` as the app.
 - `ride-app/episodes` explains each part: the problem, the idea and something to try.
 - Each episode has a tag, so you can see the app exactly as it was in that video:
 

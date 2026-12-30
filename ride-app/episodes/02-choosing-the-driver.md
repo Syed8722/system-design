@@ -49,6 +49,6 @@ With nine drivers a list is fine. The heap matters when many are waiting.
 ## Limits
 
 - The pickup times are made up. Working them out from real roads is a later episode.
-- We choose for one rider at a time. A big app can wait a few seconds and match many riders and drivers together.
+- We choose for one rider at a time, and the heap is our teaching example. Uber says it [waits a few seconds and matches many riders and drivers together](https://www.uber.com/us/en/marketplace/matching/).
 
 **Next:** two people book the same driver at the same moment. Who wins?
