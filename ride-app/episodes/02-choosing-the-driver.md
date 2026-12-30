@@ -1,6 +1,6 @@
 # Episode 2: Why is the closest driver not always yours?
 
-VIDEO_LINK · Code: [`src/ChoosingDriver`](../src/ChoosingDriver) · [Try the demo](https://thetechsketch.pages.dev/choosing-the-driver/)
+[Watch the video](https://youtube.com/shorts/2sVNgXVoOFU) · Code: [`src/ChoosingDriver`](../src/ChoosingDriver) · [Try the demo](https://thetechsketch.pages.dev/choosing-the-driver/)
 
 ## The problem
 

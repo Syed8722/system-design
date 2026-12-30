@@ -8,7 +8,7 @@ Each app starts tiny and gains one part per episode. The episodes go with short 
 | # | Question | Idea | Read | Video | Code at that point |
 |---|---|---|---|---|---|
 | 1 | How does it find drivers near you? | Grid + hash map | [Episode 1](ride-app/episodes/01-nearby-drivers.md) | [Watch](https://youtube.com/shorts/hmf0ouqFJ4U) | tag `episode-01` |
-| 2 | Why is the closest driver not always yours? | Heap, Strategy pattern | [Episode 2](ride-app/episodes/02-choosing-the-driver.md) | VIDEO_LINK | tag `episode-02` |
+| 2 | Why is the closest driver not always yours? | Heap, Strategy pattern | [Episode 2](ride-app/episodes/02-choosing-the-driver.md) | [Watch](https://youtube.com/shorts/2sVNgXVoOFU) | tag `episode-02` |
 
 ## Try it in your browser
 
